@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PixelCoder — Learn. Level Up. Become a PixelCoder!</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Learn Python, JavaScript, and HTML/CSS through interactive gamified levels. Earn XP, badges, and code like a pro.">
+  <meta name="keywords" content="coding, learn programming, gamified learning, python, javascript, html, css, coding game">
+  
+  <!-- Font Awesome for game icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- CSS Design System -->
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+  <!-- Falling Sakura Petals Background Canvas -->
+  <canvas id="sakura-canvas"></canvas>
+
+  <!-- Ambient Glow Blobs (Pink & Cyan) -->
+  <div class="glow-blob pink"></div>
+  <div class="glow-blob cyan"></div>
+
+  <!-- Main App Layout Container -->
+  <div class="app-container">
+    
+    <!-- Top Game Dashboard / Header -->
+    <header class="app-header">
+      <div class="logo-container" id="header-logo">
+        <div class="logo-icon">🌸</div>
+        <h1 class="logo-text">Pixel<span class="logo-highlight">Coder</span></h1>
+      </div>
+      
+      <div class="stats-container">
+        <!-- XP Points Tracker -->
+        <div class="stat-badge xp-badge" title="XP Points">
+          <i class="fa-solid fa-star"></i>
+          <span id="xp-val">0</span> XP
+        </div>
+        
+        <!-- Lives Indicator (Max 3) -->
+        <div class="stat-badge lives-badge" id="lives-hud" title="Lives (Hearts)">
+          <i class="fa-solid fa-heart"></i>
+          <span id="lives-val">3</span>/3
+        </div>
+
+        <!-- Gems Tracker -->
+        <div class="stat-badge gems-badge" id="gems-hud" title="Gems Balance">
+          <i class="fa-solid fa-gem" style="color: var(--ice-cyan);"></i>
+          <span id="gems-val">150</span> Gems
+        </div>
+        
+        <!-- Daily Streak Tracker -->
+        <div class="stat-badge streak-badge" id="streak-hud" title="Daily Streak">
+          <i class="fa-solid fa-fire"></i>
+          <span id="streak-val">1</span> days
+        </div>
+        
+        <!-- Profile Card -->
+        <div class="profile-card" id="header-profile" title="Your Profile">
+          <span class="profile-avatar" id="header-avatar">🐱</span>
+          <span class="profile-name" id="header-username">Coder</span>
+        </div>
+
+        <!-- Current Level / Character Title -->
+        <span class="level-text" id="level-lbl">LVL 01 | Egg</span>
+
+        <!-- Leaderboard & Badges Button -->
+        <button class="drawer-toggle-btn" id="drawer-toggle" aria-label="Open Leaderboard and Achievements">
+          <i class="fa-solid fa-trophy"></i>
+        </button>
+
+        <!-- Shop Button -->
+        <button class="drawer-toggle-btn shop-btn" id="shop-toggle" aria-label="Open PixelShop" title="PixelShop">
+          <i class="fa-solid fa-cart-shopping"></i>
+        </button>
+
+        <!-- Settings & Debug Button -->
+        <button class="drawer-toggle-btn settings-btn" id="settings-toggle" aria-label="Settings and Debug Panel">
+          <i class="fa-solid fa-gear"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Viewport for dynamic screen swapping -->
+    <main class="main-content" id="main-viewport">
+      
+      <!-- SCREEN 1: Home Welcome / World Selection (Default View) -->
+      <section class="home-screen" id="home-screen">
+        <div class="hero-section">
+          <span class="hero-tagline">Learn. Level Up. Become a PixelCoder!</span>
+          <h2 class="hero-title">Select Your <span class="pink-accent">Coding</span> <span class="cyan-accent">World</span></h2>
+          <p class="hero-desc">Embark on a gamified journey to master coding. Choose a world below to unlock levels, learn from our AI companion, practice hands-on challenges, and test your skills.</p>
+          <button class="primary-btn resume-journey-btn" id="resume-journey-btn" style="display: none; margin: 1.5rem auto 0 auto;">
+            <i class="fa-solid fa-forward-fast"></i> Continue Journey
+          </button>
+        </div>
+
+        <div class="world-grid" id="world-grid-container">
+          <!-- Dynamic world cards are injected here by app.js -->
+        </div>
+      </section>
+
+      <!-- SCREEN 2: Roadmap Visual Map -->
+      <section class="roadmap-screen" id="roadmap-screen" style="display: none;">
+        <div class="screen-header">
+          <button class="back-btn" id="roadmap-back-btn"><i class="fa-solid fa-chevron-left"></i> Worlds</button>
+          <h2 class="screen-title" id="roadmap-title">Python Land Roadmap</h2>
+        </div>
+        
+        <div class="roadmap-container">
+          <!-- Visual line canvas for connecting nodes -->
+          <canvas id="roadmap-canvas-lines"></canvas>
+          <div class="roadmap-nodes" id="roadmap-nodes-container">
+            <!-- Dynamic nodes go here -->
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: Learn Screen (Lesson) -->
+      <section class="game-play-screen learn-view" id="learn-screen" style="display: none;">
+        <div class="screen-header">
+          <button class="back-btn" id="learn-back-btn"><i class="fa-solid fa-chevron-left"></i> Roadmap</button>
+          <div class="pipeline-tracker">
+            <span class="step active">1. Learn</span>
+            <span class="step">2. Practice</span>
+            <span class="step">3. Test</span>
+            <span class="step">4. Challenge</span>
+          </div>
+        </div>
+
+        <div class="game-card">
+          <h3 class="topic-header" id="learn-topic-title">Topic Title</h3>
+          
+          <div class="lesson-content">
+            <p class="lesson-text" id="learn-text">Lesson explanation text goes here.</p>
+            
+            <div class="code-editor-header">
+              <span><i class="fa-solid fa-code"></i> Code Example</span>
+            </div>
+            <div class="code-view-container">
+              <pre><code id="learn-code" class="language-code"># code example here</code></pre>
+            </div>
+
+            <!-- Hint Accordion -->
+            <div class="hint-container">
+              <button class="hint-toggle-btn" id="learn-hint-toggle">
+                <span><i class="fa-regular fa-lightbulb"></i> Need a tip?</span>
+                <i class="fa-solid fa-chevron-down toggle-icon"></i>
+              </button>
+              <div class="hint-dropdown" id="learn-hint-content" style="display: none;">
+                <p id="learn-hint-text">Tip content goes here...</p>
+              </div>
+            </div>
+          </div>
+
+          <button class="primary-btn pulse-glow-btn" id="learn-next-btn">
+            Start Practice <i class="fa-solid fa-forward"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: Practice Screen (Fill-in-the-blank) -->
+      <section class="game-play-screen practice-view" id="practice-screen" style="display: none;">
+        <div class="screen-header">
+          <button class="back-btn" id="practice-back-btn"><i class="fa-solid fa-chevron-left"></i> Exit</button>
+          <div class="pipeline-tracker">
+            <span class="step completed">1. Learn</span>
+            <span class="step active">2. Practice</span>
+            <span class="step">3. Test</span>
+            <span class="step">4. Challenge</span>
+          </div>
+        </div>
+
+        <div class="game-card">
+          <h3 class="topic-header">Practice: Fill in the Blank</h3>
+          <p class="step-desc" id="practice-desc">Instructions for practice task...</p>
+
+          <div class="editor-workspace">
+            <div class="code-editor-header">
+              <span><i class="fa-solid fa-keyboard"></i> Interactive Editor</span>
+            </div>
+            <div class="code-input-container">
+              <!-- Rendered code with inline input field -->
+              <pre><code id="practice-code-area" class="language-code">code template here</code></pre>
+            </div>
+          </div>
+
+          <!-- Answer feedbacks -->
+          <div class="feedback-panel" id="practice-feedback" style="display: none;">
+            <div class="feedback-content">
+              <span class="feedback-icon"></span>
+              <span class="feedback-msg">Feedback message here.</span>
+            </div>
+          </div>
+
+          <!-- Tip Accordion -->
+          <div class="hint-container">
+            <button class="hint-toggle-btn" id="practice-hint-toggle">
+              <span><i class="fa-regular fa-lightbulb"></i> Need a Hint?</span>
+              <i class="fa-solid fa-chevron-down toggle-icon"></i>
+            </button>
+            <div class="hint-dropdown" id="practice-hint-content" style="display: none;">
+              <p id="practice-hint-text">Hint goes here...</p>
+            </div>
+          </div>
+
+          <button class="primary-btn" id="practice-submit-btn">Check Answer</button>
+        </div>
+      </section>
+
+      <!-- SCREEN 5: Test Screen (Timed MCQ Quiz) -->
+      <section class="game-play-screen test-view" id="test-screen" style="display: none;">
+        <div class="screen-header">
+          <button class="back-btn" id="test-back-btn"><i class="fa-solid fa-chevron-left"></i> Exit</button>
+          <div class="pipeline-tracker">
+            <span class="step completed">1. Learn</span>
+            <span class="step completed">2. Practice</span>
+            <span class="step active">3. Test</span>
+            <span class="step">4. Challenge</span>
+          </div>
+        </div>
+
+        <!-- Timer progress bar -->
+        <div class="timer-wrapper">
+          <div class="timer-label"><i class="fa-solid fa-hourglass-half"></i> Time Remaining</div>
+          <div class="timer-bar-container">
+            <div class="timer-bar-fill" id="test-timer-fill"></div>
+          </div>
+        </div>
+
+        <div class="game-card">
+          <h3 class="topic-header" id="test-quest-num">Quiz Question 1 of 3</h3>
+          <p class="question-text" id="test-question">Question text here?</p>
+
+          <div class="options-grid" id="test-options-container">
+            <!-- Dynamic MCQ option buttons -->
+          </div>
+
+          <div class="feedback-panel" id="test-feedback" style="display: none;">
+            <div class="feedback-content">
+              <span class="feedback-icon"></span>
+              <span class="feedback-msg">Feedback message...</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 6: Challenge Screen (Drag & Drop Assembly) -->
+      <section class="game-play-screen challenge-view" id="challenge-screen" style="display: none;">
+        <div class="screen-header">
+          <button class="back-btn" id="challenge-back-btn"><i class="fa-solid fa-chevron-left"></i> Exit</button>
+          <div class="pipeline-tracker">
+            <span class="step completed">1. Learn</span>
+            <span class="step completed">2. Practice</span>
+            <span class="step completed">3. Test</span>
+            <span class="step active">4. Challenge</span>
+          </div>
+        </div>
+
+        <div class="game-card">
+          <h3 class="topic-header">Code Block Puzzle</h3>
+          <p class="step-desc" id="challenge-desc">Click blocks in order to build the script.</p>
+
+          <!-- Assembly target workspace -->
+          <div class="assembly-header">
+            <span><i class="fa-solid fa-folder-open"></i> Assembled Script</span>
+            <button class="reset-blocks-btn" id="challenge-reset-btn"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+          </div>
+          <div class="assembly-zone" id="challenge-assembly">
+            <p class="placeholder-text" id="assembly-placeholder">No blocks selected yet. Click blocks below to arrange them.</p>
+            <!-- Dropped blocks go here -->
+          </div>
+
+          <!-- Pool of selectable elements -->
+          <div class="pool-header">Available Blocks</div>
+          <div class="blocks-pool" id="challenge-pool">
+            <!-- Shuffled blocks go here -->
+          </div>
+
+          <!-- Feedback -->
+          <div class="feedback-panel" id="challenge-feedback" style="display: none;">
+            <div class="feedback-content">
+              <span class="feedback-icon"></span>
+              <span class="feedback-msg">Feedback details...</span>
+            </div>
+          </div>
+
+          <button class="primary-btn" id="challenge-submit-btn">Check Script</button>
+        </div>
+      </section>
+
+      <!-- SCREEN 7: Results Summary Screen -->
+      <section class="game-play-screen result-view" id="result-screen" style="display: none;">
+        <div class="game-card result-card">
+          <div class="trophy-wrapper">
+            <div class="trophy-glow"></div>
+            <div class="trophy-icon">🏆</div>
+          </div>
+          
+          <h2 class="result-title" id="result-title">Topic Mastered!</h2>
+          <p class="result-subtitle">Awesome work! You have completed all steps of this topic.</p>
+
+          <!-- Reward Stats Breakdown -->
+          <div class="rewards-breakdown">
+            <div class="reward-row">
+              <span class="reward-lbl"><i class="fa-solid fa-star"></i> Topic Completion</span>
+              <span class="reward-val pink-txt">+100 XP</span>
+            </div>
+            <div class="reward-row" id="reward-speed-row" style="display: none;">
+              <span class="reward-lbl"><i class="fa-solid fa-bolt"></i> Speed Bonus</span>
+              <span class="reward-val cyan-txt">+15 XP</span>
+            </div>
+            <div class="reward-row" id="reward-perfect-row" style="display: none;">
+              <span class="reward-lbl"><i class="fa-solid fa-crown"></i> Perfectionist Bonus</span>
+              <span class="reward-val gold-txt">+50 XP</span>
+            </div>
+          </div>
+
+          <!-- Unlocked Badge Card (dynamic) -->
+          <div class="badge-reveal-card" id="badge-reveal" style="display: none;">
+            <div class="badge-flip-container">
+              <div class="badge-icon" id="badge-reveal-icon">🥇</div>
+            </div>
+            <div class="badge-reveal-info">
+              <span class="reveal-alert">NEW BADGE UNLOCKED!</span>
+              <h4 class="reveal-name" id="badge-reveal-name">First Blood</h4>
+              <p class="reveal-desc" id="badge-reveal-desc">Pehla lesson complete</p>
+            </div>
+          </div>
+
+          <button class="primary-btn pulse-glow-btn" id="result-continue-btn">Continue Journey</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="app-footer">
+      <p>&copy; 2026 PixelCoder. Built with 🌸 Sakura Dark styling. All rights reserved.</p>
+      <p>Challenge yourself, level up your developer skills, and become a legendary developer.</p>
+    </footer>
+
+  </div>
+
+  <!-- RIGHT SIDE DRAWER: Leaderboard & Badges achievements -->
+  <div class="sidebar-drawer" id="sidebar-drawer">
+    <div class="drawer-header">
+      <h3 class="drawer-title"><i class="fa-solid fa-trophy"></i> Rankings & Badges</h3>
+      <button class="drawer-close-btn" id="drawer-close" aria-label="Close drawer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="tab-btn active" id="tab-leaderboard-btn">Leaderboard</button>
+      <button class="tab-btn" id="tab-badges-btn">Badges</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Tab 1: Leaderboard content -->
+      <div class="tab-content" id="tab-leaderboard">
+        <div class="user-rank-highlight">
+          <span class="rank-pos">#4</span>
+          <span class="rank-user">You (PixelCoder)</span>
+          <span class="rank-xp" id="drawer-user-xp">0 XP</span>
+        </div>
+        
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Coder</th>
+              <th>XP</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-tbody">
+            <!-- Dynamic leaderboard entries -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Tab 2: Badges content -->
+      <div class="tab-content" id="tab-badges" style="display: none;">
+        <div class="badges-grid" id="badges-grid-container">
+          <!-- Dynamic badges list -->
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- MODAL: Settings & Debug panel -->
+  <div class="settings-modal" id="settings-modal" style="display: none;">
+    <div class="settings-modal-content">
+      <div class="settings-modal-header">
+        <h3><i class="fa-solid fa-gear"></i> Game Settings</h3>
+        <button class="settings-close-btn" id="settings-close" aria-label="Close settings">&times;</button>
+      </div>
+      <div class="settings-modal-body">
+        <div class="settings-group">
+          <h4>Audio Settings</h4>
+          <div class="settings-audio-row">
+            <span>Sound Effects</span>
+            <label class="switch">
+              <input type="checkbox" id="settings-sound-toggle" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="settings-audio-row" style="margin-top: 0.75rem;">
+            <span>Volume</span>
+            <input type="range" id="settings-volume-slider" min="0" max="100" value="50" class="volume-slider">
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h4>Game State Options</h4>
+          <button class="settings-action-btn warning-btn" id="btn-reset-progress">
+            <i class="fa-solid fa-trash-can"></i> Reset All Progress
+          </button>
+        </div>
+        <div class="settings-group debug-group">
+          <h4>Dev Console (Test Cheats)</h4>
+          <div class="debug-btn-grid">
+            <button class="settings-action-btn cheat-btn" id="btn-cheat-xp">
+              <i class="fa-solid fa-plus"></i> Add 500 XP
+            </button>
+            <button class="settings-action-btn cheat-btn" id="btn-cheat-lives">
+              <i class="fa-solid fa-heart-circle-bolt"></i> Restore Lives
+            </button>
+            <button class="settings-action-btn cheat-btn" id="btn-cheat-unlock">
+              <i class="fa-solid fa-lock-open"></i> Unlock All Levels
+            </button>
+            <button class="settings-action-btn cheat-btn" id="btn-cheat-streak">
+              <i class="fa-solid fa-fire"></i> +3 Streak Days
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PixelShop (Gems & Items Store) -->
+  <div class="settings-modal" id="shop-modal" style="display: none;">
+    <div class="settings-modal-content shop-modal-content">
+      <div class="settings-modal-header">
+        <h3><i class="fa-solid fa-cart-shopping"></i> PixelShop</h3>
+        <button class="settings-close-btn" id="shop-close" aria-label="Close shop">&times;</button>
+      </div>
+      <div class="shop-balance">
+        <span>Your Balance:</span>
+        <span class="gems-balance-text"><i class="fa-solid fa-gem" style="color: var(--ice-cyan);"></i> <span id="shop-gems-val">150</span> Gems</span>
+      </div>
+      <div class="settings-modal-body shop-body">
+        <div class="shop-grid">
+          <!-- Item 1: Hearts Refill -->
+          <div class="shop-item-card" id="shop-item-hearts">
+            <div class="shop-item-header">
+              <span class="shop-item-icon">❤️</span>
+              <h4 class="shop-item-name">Heart Refill</h4>
+            </div>
+            <p class="shop-item-desc">Refills your active lives back to 3/3 instantly.</p>
+            <button class="shop-buy-btn" id="buy-hearts-btn">
+              <span>Buy: 150</span> <i class="fa-solid fa-gem"></i>
+            </button>
+          </div>
+          <!-- Item 2: Streak Freeze -->
+          <div class="shop-item-card" id="shop-item-freeze">
+            <div class="shop-item-header">
+              <span class="shop-item-icon">🧊</span>
+              <h4 class="shop-item-name">Streak Freeze</h4>
+            </div>
+            <p class="shop-item-desc">Protects your daily streak if you miss a day of practice.</p>
+            <button class="shop-buy-btn" id="buy-freeze-btn">
+              <span>Buy: 100</span> <i class="fa-solid fa-gem"></i>
+            </button>
+          </div>
+          <!-- Item 3: Double XP Boost -->
+          <div class="shop-item-card" id="shop-item-boost">
+            <div class="shop-item-header">
+              <span class="shop-item-icon">⚡</span>
+              <h4 class="shop-item-name">Double XP Boost</h4>
+            </div>
+            <p class="shop-item-desc">Earn 2x XP for the next 3 minutes of practice.</p>
+            <button class="shop-buy-btn" id="buy-boost-btn">
+              <span>Buy: 200</span> <i class="fa-solid fa-gem"></i>
+            </button>
+          </div>
+          <!-- Item 4: Pro Title Flair -->
+          <div class="shop-item-card" id="shop-item-pro">
+            <div class="shop-item-header">
+              <span class="shop-item-icon">👑</span>
+              <h4 class="shop-item-name">Coder Pro Title</h4>
+            </div>
+            <p class="shop-item-desc">Unlock a premium "Pro" flair tag next to your name.</p>
+            <button class="shop-buy-btn" id="buy-pro-btn">
+              <span>Buy: 300</span> <i class="fa-solid fa-gem"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Hearts Rescue (Out of Lives) -->
+  <div class="settings-modal" id="rescue-modal" style="display: none; z-index: 1000;">
+    <div class="settings-modal-content rescue-modal-content">
+      <div class="rescue-heart-broken">💔</div>
+      <h2>Out of Lives!</h2>
+      <p class="rescue-desc">You ran out of lives during the test. Would you like to rescue this attempt with gems or restart the quiz?</p>
+      
+      <div class="rescue-actions">
+        <button class="primary-btn pulse-glow-btn rescue-buy-btn" id="rescue-gems-btn">
+          <i class="fa-solid fa-gem"></i> Refill Hearts (150 💎)
+        </button>
+        <button class="secondary-btn rescue-cancel-btn" id="rescue-restart-btn">
+          <i class="fa-solid fa-arrow-rotate-left"></i> Restart Test (Free)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Onboarding (New User Setup) -->
+  <div class="onboarding-modal" id="onboarding-modal" style="display: none;">
+    <div class="onboarding-modal-content">
+      <div class="onboarding-logo">🌸</div>
+      <h3>Welcome, Future Developer!</h3>
+      <p>Setup your profile to begin your gamified journey in PixelCoder.</p>
+      
+      <div class="onboarding-form">
+        <label for="onboarding-name-input">What should we call you, Coder?</label>
+        <input type="text" id="onboarding-name-input" placeholder="Enter your name..." autocomplete="off" maxlength="15">
+        
+        <label style="margin-top: 1rem; display: block;">Select Your Pixel Avatar</label>
+        <div class="avatar-grid" id="onboarding-avatar-grid">
+          <!-- Avatars: 🐱, 🦊, 🐼, 🥷, 👾, 🤖 -->
+          <div class="avatar-option selected" data-avatar="🐱">🐱<span>Cat</span></div>
+          <div class="avatar-option" data-avatar="🦊">🦊<span>Fox</span></div>
+          <div class="avatar-option" data-avatar="🐼">🐼<span>Panda</span></div>
+          <div class="avatar-option" data-avatar="🥷">🥷<span>Ninja</span></div>
+          <div class="avatar-option" data-avatar="👾">👾<span>Pixel</span></div>
+          <div class="avatar-option" data-avatar="🤖">🤖<span>Robo</span></div>
+        </div>
+      </div>
+      
+      <button class="primary-btn pulse-glow-btn" id="onboarding-save-btn">
+        Save & Start Journey <i class="fa-solid fa-play"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: Full-screen Level Up Modal -->
+  <div class="level-up-modal" id="level-up-modal" style="display: none;">
+    <div class="level-up-modal-content">
+      <div class="level-up-banner">LEVEL UP!</div>
+      <div class="level-up-stars">⭐⭐⭐</div>
+      <h2 id="level-up-title">LVL 02 | Baby Coder</h2>
+      <p>You have unlocked new challenges and ranks! Keep coding to reach legend status.</p>
+      <button class="primary-btn pulse-glow-btn" id="level-up-close-btn">
+        Awesome! <i class="fa-solid fa-rocket"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- JavaScript App Logic -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "pixelcoder",
+  "version": "1.0.0",
+  "description": "PixelCoder — Sakura Dark coding academy game",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [
+    "gaming",
+    "education",
+    "python",
+    "javascript"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "vite": "^5.0.0"
+  }
+}
